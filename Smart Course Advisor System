@@ -1,0 +1,153 @@
+import streamlit as st
+st.set_page_config(page_title="Smart Course Advisor", page_icon="•", layout="centered")
+menu = st.sidebar.radio(" Navigation", ["Home", "Course Advisor", "About"])
+st.sidebar.markdown("---")
+st.sidebar.write(" **Smart Course Advisor System**")
+st.sidebar.write(" AI-based Logical Reasoning using Backward Chaining")
+st.sidebar.markdown("---")
+if menu == "Home":
+    st.title("Smart Course Advisor System")
+    st.caption("An AI-based system using backward chaining and logical reasoning to recommend suitable courses.")
+    st.markdown(
+        """
+        Welcome to the **Smart Course Advisor System**, a knowledge-based AI tool designed to recommend 
+        the most relevant courses based on your **skills**, **interests**, and **goals**.  
+        
+          **Core Concept:**  
+        Uses *Backward Chaining* — a logical reasoning technique where the system starts with potential 
+        goals (courses) and works backward to verify if the user’s inputs satisfy the rules for those goals.
+
+        ---
+         **How It Works:**
+        1. Enter your name, skill level, and learning goal.  
+        2. Choose your interests.  
+        3. The system matches them with course rules using backward chaining.  
+        4. Top 3 recommended courses are displayed with confidence scores.  
+        5. Option to download your personalized recommendations.
+        """
+    )
+    st.success("Click on **Course Advisor** in the sidebar to get your recommendations!")
+elif menu == "Course Advisor":
+    st.title(" Course Advisor")
+    st.caption("Answer a few questions to get personalized course suggestions.")
+    name = st.text_input(" Enter your Name:")
+    experience = st.selectbox(" Select your Skill Level:", ["Beginner", "Intermediate", "Advanced"])
+    goal = st.selectbox(
+        " What is your Main Goal?",
+        ["Career Growth", "Learning New Skills", "Job Preparation", "Academic Research", "Entrepreneurship"]
+    )
+
+    interests = st.multiselect(
+        " Select Your Areas of Interest:",
+        [
+            "Python Programming",
+            "Mathematics / Problem Solving",
+            "Data Analysis",
+            "Artificial Intelligence",
+            "Web Development",
+            "Cybersecurity",
+            "Creative Design / UI-UX",
+            "Hardware / Networking",
+            "Business / Management"
+        ],
+    )
+
+    # Knowledge Base
+    courses = {
+        "Data Science": {
+            "keywords": ["Python Programming", "Mathematics / Problem Solving", "Data Analysis"],
+            "description": "Focuses on analyzing and visualizing data using Python, statistics, and ML concepts."
+        },
+        "Artificial Intelligence": {
+            "keywords": ["Python Programming", "Artificial Intelligence", "Mathematics / Problem Solving"],
+            "description": "Teaches how machines learn and reason using algorithms, logic, and neural networks."
+        },
+        "Web Development": {
+            "keywords": ["Python Programming", "Web Development"],
+            "description": "Covers frontend and backend development using HTML, CSS, JS, Flask, and Django."
+        },
+        "Cybersecurity": {
+            "keywords": ["Cybersecurity", "Hardware / Networking"],
+            "description": "Learn ethical hacking, system protection, and digital forensics for online safety."
+        },
+        "Graphic Design / UI-UX": {
+            "keywords": ["Creative Design / UI-UX"],
+            "description": "Focuses on creative design tools, principles, and user experience optimization."
+        },
+        "Business Analytics": {
+            "keywords": ["Business / Management", "Data Analysis"],
+            "description": "Combines business strategy and data-driven insights for smarter decision-making."
+        },
+        "Hardware Engineering": {
+            "keywords": ["Hardware / Networking"],
+            "description": "Deals with computer systems, embedded design, and network engineering."
+        },
+        "Entrepreneurship & Innovation": {
+            "keywords": ["Business / Management", "Creative Design / UI-UX"],
+            "description": "Develops innovation, leadership, and business startup skills."
+        },
+    }
+
+    
+    if st.button(" Get My Course Recommendations"):
+        if not name:
+            st.warning("Please enter your name.")
+        elif not interests:
+            st.warning("Please select at least one interest.")
+        else:
+            scores = {}
+            for course, details in courses.items():
+                matches = sum(1 for i in interests if i in details["keywords"])
+                confidence = int((matches / len(details["keywords"])) * 100)
+                if confidence > 0:
+                    if goal == "Career Growth" and course in ["Data Science", "Business Analytics"]:
+                        confidence += 10
+                    elif goal == "Academic Research" and course == "Artificial Intelligence":
+                        confidence += 10
+                    elif goal == "Entrepreneurship" and course == "Entrepreneurship & Innovation":
+                        confidence += 10
+                    scores[course] = min(confidence, 100)
+
+            if scores:
+                sorted_courses = sorted(scores.items(), key=lambda x: x[1], reverse=True)
+                st.success(f"Hi **{name}** ({experience} level), here are your top course recommendations:")
+
+                for i, (course, confidence) in enumerate(sorted_courses[:3], 1):
+                    st.markdown(f"### {i}. {course} — {confidence}% match")
+                    with st.expander(f" Learn More about {course}"):
+                        st.write(courses[course]["description"])
+
+                st.markdown("---")
+                st.download_button(
+                    label="Download My Recommendations",
+                    file_name=f"{name.replace(' ', '_')}_recommendations.txt",
+                    data="\n".join([f"{course}: {conf}% match" for course, conf in sorted_courses[:3]]),
+                    mime="text/plain",
+                )
+            else:
+                st.warning("No suitable course found for your selections. Try selecting more interests.")
+elif menu == "About":
+    st.title(" About the Project")
+    st.markdown(
+        """
+        ###  Smart Course Advisor System  
+        An **AI-based knowledge system** designed to recommend relevant courses using **Backward Chaining reasoning**.
+
+        ####  Objective:
+        To build an intelligent recommendation system that helps users choose suitable courses 
+        based on their interests, goals, and skill levels.
+
+        ####  Concept Used:
+        - **Backward Chaining:** A goal-driven reasoning approach used in expert systems.  
+          The system starts with a hypothesis (a course) and works backward to verify 
+          if the user’s given facts satisfy the rule conditions.
+
+        ####  Tools & Technologies:
+        - **Language:** Python  
+        - **Framework:** Streamlit  
+        - **Algorithm:** Logical Reasoning (Backward Chaining)
+        """
+    )
+    st.success("Thank you for using the Smart Course Advisor System!")
+st.markdown("---")
+st.caption(" Developed using Logical Reasoning | Python + Streamlit")
